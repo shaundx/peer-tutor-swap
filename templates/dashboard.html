@@ -1,0 +1,207 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<h2 class="mb-3">Hello, {{ user.username }}!</h2>
+<div class="row">
+  <div class="col-md-4">
+    <div class="card mb-4">
+      <div class="card-header bg-secondary text-white">Your Profile</div>
+      <div class="card-body">
+        <h5>Skills you can teach</h5>
+        <ul>
+          {% for skill in user.skills_offered | loads %}
+            <li>{{ skill|capitalize }}</li>
+          {% else %}
+            <li><em>No skills listed</em></li>
+          {% endfor %}
+        </ul>
+        <h5>Skills you want to learn</h5>
+        <ul>
+          {% for skill in user.skills_wanted | loads %}
+            <li>{{ skill|capitalize }}</li>
+          {% else %}
+            <li><em>No skills listed</em></li>
+          {% endfor %}
+        </ul>
+        <a href="{{ url_for('create_offer_route') }}" class="btn btn-primary w-100 mt-2">Create New Offer</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header bg-secondary text-white">Your Offers</div>
+      <div class="card-body p-0">
+        {% if offers %}
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>Offered Skill</th>
+                  <th>Desired Skill</th>
+                  <th>Hours</th>
+                  <th>Status</th>
+                  <th>Contact</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for offer in offers %}
+                  <tr>
+                    <td>{{ offer.skill_offered|capitalize }}</td>
+                    <td>{{ offer.skill_wanted|capitalize }}</td>
+                    <td>{{ offer.hours }}</td>
+                    <td>{{ offer.status|capitalize }}</td>
+                    <td>{{ user.contact }}</td>
+                    <td>{{ offer.created_at[:19] }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="m-3">You have not created any offers yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-header bg-secondary text-white">Pending Matches</div>
+      <div class="card-body p-0">
+        {% if pending_matches %}
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>You teach</th>
+                  <th>You learn</th>
+                  <th>Partner</th>
+                  <th>Partner teaches</th>
+                  <th>Partner learns</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in pending_matches %}
+                  {% set is_party1 = (m.tutor1 == user.username) %}
+                  {% if is_party1 %}
+                    {% set my_accepted = m.accepted1 %}
+                    {% set partner_accepted = m.accepted2 %}
+                    <tr>
+                      <td>{{ m.a1_skill_offered|capitalize }}</td>
+                      <td>{{ m.a1_skill_wanted|capitalize }}</td>
+                      <td>{{ m.tutor2 }}</td>
+                      <td>{{ m.a2_skill_offered|capitalize }}</td>
+                      <td>{{ m.a2_skill_wanted|capitalize }}</td>
+                      <td>
+                        {% if my_accepted and not partner_accepted %}
+                          Waiting for {{ m.tutor2 }}
+                        {% else %}
+                          Pending
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if not my_accepted %}
+                        <form method="post" action="{{ url_for('accept_match_route', match_id=m.match_id) }}" class="d-inline">
+                          <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                        </form>
+                        <form method="post" action="{{ url_for('decline_match_route', match_id=m.match_id) }}" class="d-inline ms-2">
+                          <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                        </form>
+                        {% else %}
+                          <!-- Already accepted by you -->
+                          <span class="text-muted">Accepted</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% else %}
+                    {% set my_accepted = m.accepted2 %}
+                    {% set partner_accepted = m.accepted1 %}
+                    <tr>
+                      <td>{{ m.a2_skill_offered|capitalize }}</td>
+                      <td>{{ m.a2_skill_wanted|capitalize }}</td>
+                      <td>{{ m.tutor1 }}</td>
+                      <td>{{ m.a1_skill_offered|capitalize }}</td>
+                      <td>{{ m.a1_skill_wanted|capitalize }}</td>
+                      <td>
+                        {% if my_accepted and not partner_accepted %}
+                          Waiting for {{ m.tutor1 }}
+                        {% else %}
+                          Pending
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if not my_accepted %}
+                        <form method="post" action="{{ url_for('accept_match_route', match_id=m.match_id) }}" class="d-inline">
+                          <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                        </form>
+                        <form method="post" action="{{ url_for('decline_match_route', match_id=m.match_id) }}" class="d-inline ms-2">
+                          <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                        </form>
+                        {% else %}
+                          <span class="text-muted">Accepted</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endif %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="m-3">You don't have any pending matches.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header bg-secondary text-white">Your Partners</div>
+      <div class="card-body p-0">
+        {% if confirmed_matches %}
+          <div class="table-responsive">
+            <table class="table table-striped mb-0">
+              <thead>
+                <tr>
+                  <th>You teach</th>
+                  <th>You learn</th>
+                  <th>Partner</th>
+                  <th>Partner teaches</th>
+                  <th>Partner learns</th>
+                  <th>Contact</th>
+                  <th>Matched At</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for m in confirmed_matches %}
+                  {% if m.tutor1 == user.username %}
+                    <tr>
+                      <td>{{ m.a1_skill_offered|capitalize }}</td>
+                      <td>{{ m.a1_skill_wanted|capitalize }}</td>
+                      <td>{{ m.tutor2 }}</td>
+                      <td>{{ m.a2_skill_offered|capitalize }}</td>
+                      <td>{{ m.a2_skill_wanted|capitalize }}</td>
+                      <td>{{ m.contact2 }}</td>
+                      <td>{{ m.created_at[:19] }}</td>
+                    </tr>
+                  {% else %}
+                    <tr>
+                      <td>{{ m.a2_skill_offered|capitalize }}</td>
+                      <td>{{ m.a2_skill_wanted|capitalize }}</td>
+                      <td>{{ m.tutor1 }}</td>
+                      <td>{{ m.a1_skill_offered|capitalize }}</td>
+                      <td>{{ m.a1_skill_wanted|capitalize }}</td>
+                      <td>{{ m.contact1 }}</td>
+                      <td>{{ m.created_at[:19] }}</td>
+                    </tr>
+                  {% endif %}
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="m-3">You don't have any partners yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

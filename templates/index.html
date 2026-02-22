@@ -1,0 +1,21 @@
+{% extends 'layout.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 text-center">
+    <h1 class="display-4 mb-3">Welcome to PeerTutor Swap</h1>
+    <p class="lead">
+      Exchange your expertise with fellow students and learn new skills without
+      spending any money. PeerTutor Swap connects people who want to teach with
+      those who want to learn, creating a fair barter economy for knowledge.
+    </p>
+    <hr class="my-4" />
+    <p>
+      Ready to start trading knowledge? Register now to set up your profile or
+      login if you already have an account.
+    </p>
+    <a class="btn btn-primary btn-lg me-2" href="{{ url_for('register') }}" role="button">Get Started</a>
+    <a class="btn btn-secondary btn-lg" href="{{ url_for('login') }}" role="button">Login</a>
+  </div>
+</div>
+{% endblock %}

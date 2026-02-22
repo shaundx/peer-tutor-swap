@@ -1,0 +1,17 @@
+/*
+  Basic styles for PeerTutor Swap.
+  Overrides can be added here to customise Bootstrap defaults.
+*/
+
+body {
+  background-color: #f8f9fa;
+}
+
+h2, h5 {
+  color: #2c3e50;
+}
+
+/* Card spacing */
+.card + .card {
+  margin-top: 1.5rem;
+}
